@@ -1,52 +1,147 @@
-body {
-  font-family: Arial, sans-serif;
-  background: #f4f4f4;
-  padding: 40px;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.container {
-  max-width: 500px;
-  margin: auto;
-  background: white;
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f5f5;
   padding: 20px;
-  border-radius: 8px;
 }
 
 h1 {
   text-align: center;
-  margin-bottom: 20px;
+  color: #333;
+  margin-bottom: 30px;
 }
 
-input, button {
+h2 {
+  color: #333;
+  margin: 30px 0 15px 0;
+  text-align: center;
+}
+
+h3 {
+  color: #555;
+  margin-bottom: 15px;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #ddd;
+  margin: 30px 0;
+}
+
+#add-movie-form {
+  background: white;
+  padding: 20px;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  max-width: 600px;
+  margin: 0 auto 20px;
+}
+
+#add-movie-form input {
   width: 100%;
   padding: 10px;
-  margin-top: 10px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
   font-size: 14px;
 }
 
-button {
-  background: #222;
+#add-movie-form input:focus {
+  outline: none;
+  border-color: #4CAF50;
+}
+
+#add-movie-form button {
+  width: 100%;
+  padding: 10px;
+  background-color: #4CAF50;
   color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
   cursor: pointer;
 }
 
-button:hover {
-  background: #000;
+#add-movie-form button:hover {
+  background-color: #45a049;
+}
+
+#search-input {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto 20px;
+  display: block;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+#search-input:focus {
+  outline: none;
+  border-color: #4CAF50;
+}
+
+#movie-list {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#movie-list > p {
+  text-align: center;
+  color: #666;
 }
 
 .movie-item {
-  border-bottom: 1px solid #ddd;
-  padding: 10px 0;
+  background: white;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 600px;
 }
 
 .movie-item p {
   margin: 0;
+  flex: 1;
+  color: #333;
 }
 
 .movie-item button {
-  width: auto;
-  margin-top: 5px;
-  margin-right: 5px;
+  padding: 8px 15px;
+  margin-left: 8px;
+  border: none;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.movie-item button:first-of-type {
+  background-color: #2196F3;
+  color: white;
+}
+
+.movie-item button:first-of-type:hover {
+  background-color: #0b7dda;
+}
+
+.movie-item button:last-of-type {
+  background-color: #f44336;
+  color: white;
+}
+
+.movie-item button:last-of-type:hover {
+  background-color: #da190b;
 }

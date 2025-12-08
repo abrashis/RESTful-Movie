@@ -1,130 +1,125 @@
 const API_URL = 'http://localhost:3000/movies';
 
-const movieList = document.getElementById('movie-list');
+const movieListDiv = document.getElementById('movie-list');
 const searchInput = document.getElementById('search-input');
 const form = document.getElementById('add-movie-form');
-
-// Form input references
-const titleInput = document.getElementById('title');
-const genreInput = document.getElementById('genre');
-const yearInput = document.getElementById('year');
-
 let allMovies = [];
 
-// Fetch all movies from the server
-function fetchMovies() {
-    fetch(API_URL)
-        .then(response => response.json())
-        .then(data => {
-            allMovies = data;
-            renderMovies(allMovies);
-        });
-}
-
-// Display movies on the page
-function renderMovies(movies) {
-    movieList.innerHTML = '';
-
-    if (movies.length === 0) {
-        movieList.innerHTML = '<p>No movies found.</p>';
+function renderMovies(moviesToDisplay) {
+    movieListDiv.innerHTML = '';
+    if (moviesToDisplay.length === 0) {
+        movieListDiv.innerHTML = '<p>No movies found matching your criteria.</p>';
         return;
     }
-
-    // Helper to safely escape text for insertion into HTML
-    function escapeHtml(str) {
-        return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/'/g, '&#39;')
-            .replace(/"/g, '&quot;');
-    }
-
-    movies.forEach(movie => {
-        const div = document.createElement('div');
-        div.className = 'movie-item';
-
-        const p = document.createElement('p');
-        p.innerHTML = `<strong>${escapeHtml(movie.title)}</strong> (${escapeHtml(movie.year)}) - ${escapeHtml(movie.genre)}`;
-        div.appendChild(p);
-
-        const editBtn = document.createElement('button');
-        editBtn.textContent = 'Edit';
-        editBtn.addEventListener('click', () => editMovie(movie.id, movie.title, movie.year, movie.genre));
-        div.appendChild(editBtn);
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.textContent = 'Delete';
-        deleteBtn.addEventListener('click', () => deleteMovie(movie.id));
-        div.appendChild(deleteBtn);
-
-        movieList.appendChild(div);
+    moviesToDisplay.forEach(movie => {
+        const movieElement = document.createElement('div');
+        movieElement.classList.add('movie-item');
+        movieElement.innerHTML = `
+            <p><strong>${movie.title}</strong> (${movie.year}) - ${movie.genre}</p>
+            <button class="edit-btn" data-id="${movie.id}" data-title="${movie.title}" data-year="${movie.year}" data-genre="${movie.genre}">Edit</button>
+            <button class="delete-btn" data-id="${movie.id}">Delete</button>
+        `;
+        movieListDiv.appendChild(movieElement);
     });
 }
 
-// Search movies by title or genre
-searchInput.addEventListener('input', () => {
-    const value = searchInput.value.toLowerCase();
+function fetchMovies() {
+    fetch(API_URL)
+        .then(response => response.json())
+        .then(movies => {
+            allMovies = movies;
+            renderMovies(allMovies);
+        })
+        .catch(error => console.error('Error fetching movies:', error));
+}
 
-    const filtered = allMovies.filter(movie =>
-        movie.title.toLowerCase().includes(value) ||
-        movie.genre.toLowerCase().includes(value)
-    );
+fetchMovies();
 
-    renderMovies(filtered);
+// Event delegation for edit and delete buttons
+movieListDiv.addEventListener('click', function (event) {
+    if (event.target.classList.contains('edit-btn')) {
+        const id = event.target.dataset.id;
+        const title = event.target.dataset.title;
+        const year = event.target.dataset.year;
+        const genre = event.target.dataset.genre;
+        editMoviePrompt(id, title, year, genre);
+    } else if (event.target.classList.contains('delete-btn')) {
+        const id = event.target.dataset.id;
+        deleteMovie(id);
+    }
 });
 
-// Add a new movie
-form.addEventListener('submit', event => {
+searchInput.addEventListener('input', function () {
+    const searchTerm = searchInput.value.toLowerCase();
+    const filteredMovies = allMovies.filter(movie => {
+        const titleMatch = movie.title.toLowerCase().includes(searchTerm);
+        const genreMatch = movie.genre.toLowerCase().includes(searchTerm);
+        return titleMatch || genreMatch;
+    });
+    renderMovies(filteredMovies);
+});
+
+form.addEventListener('submit', function (event) {
     event.preventDefault();
-
     const newMovie = {
-        title: titleInput.value,
-        genre: genreInput.value,
-        year: parseInt(yearInput.value)
+        title: document.getElementById('title').value,
+        genre: document.getElementById('genre').value,
+        year: parseInt(document.getElementById('year').value)
     };
-
     fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newMovie)
+        body: JSON.stringify(newMovie),
     })
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to add movie');
+            return response.json();
+        })
         .then(() => {
-            form.reset();
+            this.reset();
             fetchMovies();
-        });
+        })
+        .catch(error => console.error('Error adding movie:', error));
 });
 
-// Update a movie
-function editMovie(id, title, year, genre) {
-    const newTitle = prompt('Enter new title:', title);
-    const newYear = prompt('Enter new year:', year);
-    const newGenre = prompt('Enter new genre:', genre);
+function editMoviePrompt(id, currentTitle, currentYear, currentGenre) {
+    const newTitle = prompt('Enter new Title:', currentTitle);
+    const newYearStr = prompt('Enter new Year:', currentYear);
+    const newGenre = prompt('Enter new Genre:', currentGenre);
+    if (newTitle && newYearStr && newGenre) {
+        const updatedMovie = {
+            id: id,
+            title: newTitle,
+            year: parseInt(newYearStr),
+            genre: newGenre
+        };
+        updateMovie(id, updatedMovie);
+    }
+}
 
-    if (!newTitle || !newYear || !newGenre) return;
-
-    const updatedMovie = {
-        id: id,
-        title: newTitle,
-        genre: newGenre,
-        year: parseInt(newYear)
-    };
-
-    fetch(`${API_URL}/${id}`, {
+function updateMovie(movieId, updatedMovieData) {
+    fetch(`${API_URL}/${movieId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updatedMovie)
+        body: JSON.stringify(updatedMovieData),
     })
-        .then(() => fetchMovies());
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to update movie');
+            return response.json();
+        })
+        .then(() => {
+            fetchMovies();
+        })
+        .catch(error => console.error('Error updating movie:', error));
 }
 
-// Delete a movie
-function deleteMovie(id) {
-    fetch(`${API_URL}/${id}`, {
-        method: 'DELETE'
+function deleteMovie(movieId) {
+    fetch(`${API_URL}/${movieId}`, {
+        method: 'DELETE',
     })
-        .then(() => fetchMovies());
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to delete movie');
+            fetchMovies();
+        })
+        .catch(error => console.error('Error deleting movie:', error));
 }
-
-// Load movies when the page opens
-fetchMovies();
